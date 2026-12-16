@@ -31,11 +31,11 @@ static const std::wstring& GetHtml() {
     // Narrow literal: a wide one would hit MSVC's C2026 "string too big" far
     // sooner. Each piece still has to stay under ~16 K on its own (65 535 is
     // only the limit on the concatenated result), hence the splits below.
-    // HTML is ASCII-only (JS glyphs use \uXXXX escapes); each byte widens 1:1.
+    // The embedded page contains Chinese text. Compile as UTF-8 and decode for WebView2.
     static const std::wstring html = []() -> std::wstring {
         static const char kHtml[] = R"HTML(
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45,8 +45,8 @@ static const std::wstring& GetHtml() {
 <style>
 *,*::before,*::after{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;}
-body{font-family:'Barlow',system-ui,sans-serif;background:linear-gradient(180deg,#1b2838 0%,#15202c 100%);color:#fff;display:flex;flex-direction:column;height:100%;}
-button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;background:none;}
+body{font-family:'Barlow','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;background:linear-gradient(180deg,#1b2838 0%,#15202c 100%);color:#fff;display:flex;flex-direction:column;height:100%;}
+button{font-family:'Barlow','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;cursor:pointer;border:none;background:none;}
 @keyframes scPulse{0%,100%{opacity:.4;transform:scale(.85);}50%{opacity:1;transform:scale(1.2);}}
 #titlebar{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 14px;background:#171a21;border-bottom:1px solid rgba(0,0,0,.5);user-select:none;}
 #titlebar .left{display:flex;align-items:center;gap:10px;}
@@ -71,14 +71,14 @@ button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;back
 .group{display:flex;flex-direction:column;gap:11px;}
 /* An explicit line box: at 11px with this letter-spacing the uppercase
    headings were riding the top of their line and losing a pixel off the caps. */
-.group-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;color:#5c6b78;font-weight:600;line-height:1.5;}
+.group-label{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:11px;letter-spacing:1.5px;color:#5c6b78;font-weight:600;line-height:1.5;}
 .row{display:flex;flex-direction:column;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px 16px;transition:border-color .2s,box-shadow .2s,background .2s;}
 .row.listening{background:rgba(255,255,255,.05);border-color:#66c0f4;box-shadow:0 0 0 1px rgba(102,192,244,.4),0 10px 26px rgba(0,0,0,.32);}
 .row.flash{border-color:#5ba32b;box-shadow:0 0 0 1px rgba(91,163,43,.4);}
 .row-top{display:flex;align-items:center;gap:16px;}
 .badge{width:46px;height:46px;flex:none;border-radius:10px;background:#1b2a3a;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;}
 .badge-id{font-size:15px;font-weight:800;color:#fff;line-height:1;}
-.badge-pos{font-family:'JetBrains Mono',monospace;font-size:8px;color:#5c6b78;letter-spacing:.5px;margin-top:2px;}
+.badge-pos{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:8px;color:#5c6b78;letter-spacing:.5px;margin-top:2px;}
 .pos-label{font-size:13.5px;color:#aeb9c2;font-weight:500;flex:none;}
 .inherit-row{display:flex;align-items:center;gap:10px;padding:14px 0 0 0;}
 .inherit-row input{width:16px;height:16px;accent-color:#4a9eff;cursor:pointer;flex:none;margin:0;}
@@ -108,13 +108,13 @@ button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;back
 .btn-row-reset{padding:6px 12px;border-radius:5px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#8f98a0;font-size:12px;font-weight:600;transition:border-color .15s,color .15s,background .15s;}
 .btn-row-reset:hover{border-color:#66c0f4;color:#66c0f4;background:rgba(102,192,244,.06);}
 .combo-wrap{position:relative;}
-.combo-toggle{width:100%;background:#101925;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:13.5px;font-family:'Barlow',system-ui,sans-serif;padding:9px 12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.combo-toggle{width:100%;background:#101925;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:13.5px;font-family:'Barlow','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;padding:9px 12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .combo-toggle:hover{border-color:#66c0f4;}
 .combo-toggle .chev{color:#5c6b78;font-size:11px;flex:none;}
 .combo-panel{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#101925;border:1px solid rgba(102,192,244,.3);border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.45);padding:10px;z-index:20;}
-.combo-search{width:100%;box-sizing:border-box;background:#0b131c;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:13px;font-family:'Barlow',system-ui,sans-serif;padding:8px 10px;}
+.combo-search{width:100%;box-sizing:border-box;background:#0b131c;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:13px;font-family:'Barlow','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;padding:8px 10px;}
 .combo-search:focus{outline:none;border-color:#66c0f4;}
-.combo-section-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:#5c6b78;font-weight:600;margin:10px 2px 6px;}
+.combo-section-label{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:10px;letter-spacing:1px;color:#5c6b78;font-weight:600;margin:10px 2px 6px;}
 .combo-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
 .combo-item{padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:#c7d5e0;}
 .combo-item:hover{background:rgba(102,192,244,.12);color:#fff;}
@@ -128,7 +128,7 @@ button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;back
 .combo-back:hover{color:#66c0f4;}
 .combo-item .exe{display:block;font-size:11px;color:#5c6b78;margin-top:2px;}
 .mode-row{padding-top:14px;padding-bottom:14px;}
-.mode-select{background:#101925;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:13px;font-family:'Barlow',system-ui,sans-serif;padding:7px 10px;font-weight:600;cursor:pointer;flex:none;min-width:215px;}
+.mode-select{background:#101925;border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;font-size:13px;font-family:'Barlow','Microsoft YaHei UI','Microsoft YaHei','PingFang SC',system-ui,sans-serif;padding:7px 10px;font-weight:600;cursor:pointer;flex:none;min-width:215px;}
 .mode-select:hover{border-color:#66c0f4;}
 .mode-select:focus{outline:none;border-color:#66c0f4;}
 .speed-wrap{display:flex;align-items:center;gap:10px;flex:none;min-width:215px;}
@@ -136,7 +136,7 @@ button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;back
 .speed-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:#66c0f4;border:none;cursor:pointer;}
 .speed-slider:hover::-webkit-slider-thumb{background:#8fd3ff;}
 .speed-slider:focus{outline:none;}
-.speed-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8f98a0;font-weight:600;min-width:44px;text-align:right;}
+.speed-val{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:12px;color:#8f98a0;font-weight:600;min-width:44px;text-align:right;}
 .offbar{display:none;margin:0 0 14px;padding:11px 13px;border-radius:8px;background:rgba(214,146,42,.13);border:1px solid rgba(214,146,42,.42);align-items:center;gap:12px;}
 .offbar.on{display:flex;}
 .offbar-text{flex:1;font-size:12.5px;color:#e8c07a;line-height:1.45;}
@@ -144,7 +144,7 @@ button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;back
 .offbar-btn{padding:7px 14px;border-radius:3px;border:1px solid #4c7a1d;background:linear-gradient(to bottom,#94c63d,#5d8a1f);color:#13260a;font-weight:700;font-size:12.5px;white-space:nowrap;}
 .offbar-btn:hover{opacity:.9;}
 .picker{margin-top:12px;background:#101925;border:1px solid rgba(102,192,244,.2);border-radius:8px;padding:12px 13px;}
-.picker-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1px;color:#5c6b78;font-weight:600;}
+.picker-label{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:10.5px;letter-spacing:1px;color:#5c6b78;font-weight:600;}
 .picker-rows{display:flex;flex-direction:column;gap:7px;margin-top:10px;}
 .picker-row{display:flex;flex-wrap:wrap;gap:7px;}
 .picker-pill{display:flex;align-items:center;gap:8px;padding:5px 11px 5px 5px;border-radius:7px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .15s,background .15s;}
@@ -182,6 +182,7 @@ button{font-family:'Barlow',system-ui,sans-serif;cursor:pointer;border:none;back
 .btn-delete:hover{opacity:.9;}
 .btn-save{padding:8px 18px;border-radius:4px;border:1px solid #4c7a1d;background:linear-gradient(to bottom,#94c63d,#5d8a1f);color:#13260a;font-weight:700;font-size:13px;}
 .btn-save:hover{opacity:.9;}
+
 </style>
 )HTML"
 // A second style block rather than more of the one above: that literal is within
@@ -203,7 +204,7 @@ R"HTML(
 .meter-mark.press{background:#66c0f4;}
 .meter-mark.rel{background:#8f98a0;}
 .meter-mark:focus{outline:2px solid #fff;outline-offset:2px;}
-.meter-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:#8f98a0;font-weight:600;min-width:84px;text-align:right;}
+.meter-val{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:12px;color:#8f98a0;font-weight:600;min-width:84px;text-align:right;}
 /* The help line also holds Reset: in the meter row itself it pushed the row wider
    than the window's minimum width and the page grew a horizontal scrollbar. */
 .meter-help{display:flex;align-items:flex-start;gap:14px;font-size:12px;color:#7d8b96;line-height:1.45;padding-top:11px;}
@@ -215,7 +216,7 @@ R"HTML(
 .stick-detail{padding-top:6px;}
 .stick-pv{display:flex;align-items:center;gap:22px;padding:8px 0 4px;}
 .stick-pv svg{flex:none;touch-action:none;}
-.stick-readout{font-family:'JetBrains Mono',monospace;font-size:12px;color:#c7d5e0;margin-top:8px;}
+.stick-readout{font-family:'JetBrains Mono','Microsoft YaHei UI','Microsoft YaHei',monospace;font-size:12px;color:#c7d5e0;margin-top:8px;}
 .stick-legend{display:flex;gap:14px;font-size:11px;color:#8f98a0;letter-spacing:.04em;margin:4px 0 0;}
 .stick-legend i{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px;}
 .stick-track{position:relative;height:6px;border-radius:3px;background:#1f5fbf;margin:34px 10px 12px;touch-action:none;}
@@ -229,6 +230,16 @@ R"HTML(
 .stick-foot{display:flex;align-items:flex-start;gap:14px;}
 .stick-foot .stick-note{flex:1;}
 .stick-foot .btn-row-reset{flex:none;}
+
+/* Use native Chinese fonts for compact labels and retain the key glyphs. */
+.group-label,.combo-section-label,.picker-label,.badge-pos{
+  font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  letter-spacing:.04em;
+}
+.group-label,.picker-label,.combo-section-label{font-size:12px;color:#93a8bb;}
+.badge-pos{font-size:10px;color:#93a8bb;}
+.instr,.pad-note,.meter-help,.stick-note,.inherit-note,.missing-note{line-height:1.65;}
+.btn-rebind,.btn-apply,.btn-reset,.btn-delete,.offbar-btn{white-space:nowrap;}
 </style>
 )HTML"
 // Styles above, markup below.
@@ -240,61 +251,61 @@ R"HTML(
   <div class="left">
     <div class="glyph"><div class="glyph-dot"></div></div>
     <span class="tb-title">SteamlessController</span>
-    <span class="tb-sub">&#8212; Customize Controls</span>
+    <span class="tb-sub">&#8212; 自定义按键</span>
   </div>
   <div class="winctls">
-    <button class="winctl" id="btn-min" title="Minimize">&#8211;</button>
-    <button class="winctl close" id="btn-close" title="Close">&#10005;</button>
+    <button class="winctl" id="btn-min" title="最小化">&#8211;</button>
+    <button class="winctl close" id="btn-close" title="关闭">&#10005;</button>
   </div>
 </div>
 
 <div id="body">
   <div>
-    <h2>Customize Controls</h2>
-    <p class="instr">Click <b>Rebind</b> on any button, then press any gamepad button on your controller &#8212; or any key on your keyboard, or your mouse's middle or thumb buttons. The new binding shows up here instantly. Pick <b>Off</b> to stop a button doing anything at all.</p>
+    <h2>自定义按键</h2>
+    <p class="instr">点击<b>重新绑定</b>，再按下手柄按键、键盘按键、鼠标中键或侧键。新绑定会立即显示在这里。选择<b>禁用</b>可关闭该按键的功能。</p>
   </div>
   <div class="offbar" id="offbar">
     <div class="offbar-text" id="offbar-text"></div>
-    <button class="offbar-btn" id="offbar-btn">Enable</button>
+    <button class="offbar-btn" id="offbar-btn">开启模拟</button>
   </div>
   <div class="group">
-    <div class="group-label">APPLY TO</div>
+    <div class="group-label">应用范围</div>
     <div class="combo-wrap">
       <button class="combo-toggle" id="combo-toggle">
-        <span id="combo-current">Default (all other games)</span>
+        <span id="combo-current">默认配置（所有其他游戏）</span>
         <span class="chev">&#9660;</span>
       </button>
       <div class="combo-panel" id="combo-panel" style="display:none;">
-        <input class="combo-search" id="combo-search" type="text" placeholder="Search for a game or app..." autocomplete="off">
+        <input class="combo-search" id="combo-search" type="text" placeholder="搜索游戏或应用…" autocomplete="off">
         <div id="combo-results"></div>
         <div class="combo-add" id="combo-add">
-          <div class="combo-add-item" onclick="askRunningApps()">&#43;&nbsp; Add an app that&#39;s running now&#8230;</div>
-          <div class="combo-add-item" onclick="askBrowseExe()">&#43;&nbsp; Browse for a program&#8230;</div>
+          <div class="combo-add-item" onclick="askRunningApps()">&#43;&nbsp; 添加正在运行的应用…</div>
+          <div class="combo-add-item" onclick="askBrowseExe()">&#43;&nbsp; 浏览本地程序…</div>
         </div>
       </div>
     </div>
-    <div class="missing-note" id="missing-note" style="display:none;">This game wasn't found on this PC. Its profile is kept, and will start working again if the game comes back. Delete this if the game won't be coming back.</div>
+    <div class="missing-note" id="missing-note" style="display:none;">这台电脑上找不到该游戏。配置已保留，重新安装游戏后即可恢复使用。如果不再需要，可以删除此配置。</div>
   </div>
   <div class="group" id="inherit-group" style="display:none;">
-    <div class="group-label">MAPPINGS</div>
+    <div class="group-label">按键映射</div>
     <div class="inherit-row">
       <input type="checkbox" id="use-default">
-      <label for="use-default">Use my default mappings</label>
+      <label for="use-default">使用默认按键映射</label>
     </div>
-    <div class="inherit-note">This game turns the controller on and uses the controls from your default profile, including any later changes to it. Uncheck to give this game controls of its own.</div>
+    <div class="inherit-note">运行此游戏时将启用手柄模拟，并沿用默认配置中的按键映射。默认映射的修改也会同步生效。取消勾选即可为此游戏单独设置。</div>
   </div>
   <div class="group">
-    <div class="group-label">GENERAL SETTINGS</div>
+    <div class="group-label">通用设置</div>
     <div class="row mode-row" id="platform-row">
       <div class="row-top">
-        <span class="pos-label">Controller Platform</span>
+        <span class="pos-label">模拟手柄类型</span>
         <div class="connector"></div>
         <select id="platform" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="rumble-row">
       <div class="row-top">
-        <span class="pos-label">Rumble</span>
+        <span class="pos-label">振动强度</span>
         <div class="connector"></div>
         <div class="speed-wrap">
           <input type="range" id="rumble" class="speed-slider">
@@ -305,24 +316,24 @@ R"HTML(
   </div>
   <div id="settings">
   <div class="group">
-    <div class="group-label">LEFT TRACKPAD</div>
+    <div class="group-label">左触控板</div>
     <div class="row mode-row">
       <div class="row-top">
-        <span class="pos-label">Movement Mode</span>
+        <span class="pos-label">触控模式</span>
         <div class="connector"></div>
         <select id="mode-LPAD" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="dir-row-LPAD">
       <div class="row-top">
-        <span class="pos-label">Scroll Direction</span>
+        <span class="pos-label">滚动方向</span>
         <div class="connector"></div>
         <select id="dir-LPAD" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="speed-row-LPAD">
       <div class="row-top">
-        <span class="pos-label">Speed</span>
+        <span class="pos-label">速度</span>
         <div class="connector"></div>
         <div class="speed-wrap">
           <input type="range" id="speed-LPAD" class="speed-slider">
@@ -332,12 +343,12 @@ R"HTML(
     </div>
     <div class="row mode-row" id="diag-row-LPAD">
       <div class="row-top">
-        <span class="pos-label">Diagonals</span>
+        <span class="pos-label">斜向输入</span>
         <div class="connector"></div>
         <select id="diag-LPAD" class="mode-select"></select>
       </div>
     </div>
-    <div class="pad-note" id="note-LPAD">Press the outer part of the pad for a direction, or the middle for the trackpad click.</div>
+    <div class="pad-note" id="note-LPAD">按下触控板边缘可输入方向，按下中央可触发触控板按键。</div>
     <div id="row-LPADup" class="row"></div>
     <div id="row-LPADdown" class="row"></div>
     <div id="row-LPADleft" class="row"></div>
@@ -346,24 +357,24 @@ R"HTML(
     <div id="row-LPADtouch" class="row"></div>
   </div>
   <div class="group">
-    <div class="group-label">RIGHT TRACKPAD</div>
+    <div class="group-label">右触控板</div>
     <div class="row mode-row">
       <div class="row-top">
-        <span class="pos-label">Movement Mode</span>
+        <span class="pos-label">触控模式</span>
         <div class="connector"></div>
         <select id="mode-RPAD" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="dir-row-RPAD">
       <div class="row-top">
-        <span class="pos-label">Scroll Direction</span>
+        <span class="pos-label">滚动方向</span>
         <div class="connector"></div>
         <select id="dir-RPAD" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="speed-row-RPAD">
       <div class="row-top">
-        <span class="pos-label">Speed</span>
+        <span class="pos-label">速度</span>
         <div class="connector"></div>
         <div class="speed-wrap">
           <input type="range" id="speed-RPAD" class="speed-slider">
@@ -373,12 +384,12 @@ R"HTML(
     </div>
     <div class="row mode-row" id="diag-row-RPAD">
       <div class="row-top">
-        <span class="pos-label">Diagonals</span>
+        <span class="pos-label">斜向输入</span>
         <div class="connector"></div>
         <select id="diag-RPAD" class="mode-select"></select>
       </div>
     </div>
-    <div class="pad-note" id="note-RPAD">Press the outer part of the pad for a direction, or the middle for the trackpad click.</div>
+    <div class="pad-note" id="note-RPAD">按下触控板边缘可输入方向，按下中央可触发触控板按键。</div>
     <div id="row-RPADup" class="row"></div>
     <div id="row-RPADdown" class="row"></div>
     <div id="row-RPADleft" class="row"></div>
@@ -387,80 +398,80 @@ R"HTML(
     <div id="row-RPADtouch" class="row"></div>
   </div>
   <div class="group">
-    <div class="group-label">LEFT TRIGGER</div>
+    <div class="group-label">左扳机</div>
     <div class="row mode-row">
       <div class="row-top">
-        <span class="pos-label">Trigger Mode</span>
+        <span class="pos-label">扳机模式</span>
         <div class="connector"></div>
         <select id="tmode-LT" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="meter-row-LT">
       <div class="row-top">
-        <span class="pos-label">Full-Press Point</span>
+        <span class="pos-label">全按阈值</span>
         <div class="connector"></div>
         <div class="meter-wrap">
           <div class="meter" id="meter-LT">
             <div class="meter-band" id="band-LT"></div>
             <div class="meter-fill" id="fill-LT"></div>
-            <div class="meter-mark press" id="mark-press-LT" tabindex="0" role="slider" aria-label="Left trigger full-press point"></div>
-            <div class="meter-mark rel" id="mark-rel-LT" tabindex="0" role="slider" aria-label="Left trigger release point"></div>
+            <div class="meter-mark press" id="mark-press-LT" tabindex="0" role="slider" aria-label="左扳机全按触发点"></div>
+            <div class="meter-mark rel" id="mark-rel-LT" tabindex="0" role="slider" aria-label="左扳机释放点"></div>
           </div>
           <span class="meter-val" id="meter-val-LT"></span>
         </div>
       </div>
-      <div class="meter-help" id="meter-help-LT"><span>Pull the trigger to watch it. Drag the <b>bright marker</b> to set where the full press happens and the dim one to set where it lets go. The analog pull still reaches the game while the full press is held.</span><button class="btn-row-reset" id="meter-reset-LT">Reset</button></div>
+      <div class="meter-help" id="meter-help-LT"><span>扣动扳机可查看实时行程。拖动<b>亮色标记</b>设置全按触发点，拖动暗色标记设置释放点。全按时仍会向游戏发送模拟量。</span><button class="btn-row-reset" id="meter-reset-LT">重置</button></div>
     </div>
     <div id="row-LTfull" class="row"></div>
     <div class="row mode-row" id="haptic-row-LT">
       <div class="row-top">
-        <span class="pos-label">Click Feel</span>
+        <span class="pos-label">段落反馈</span>
         <div class="connector"></div>
         <select id="thaptic-LT" class="mode-select"></select>
       </div>
     </div>
   </div>
   <div class="group">
-    <div class="group-label">RIGHT TRIGGER</div>
+    <div class="group-label">右扳机</div>
     <div class="row mode-row">
       <div class="row-top">
-        <span class="pos-label">Trigger Mode</span>
+        <span class="pos-label">扳机模式</span>
         <div class="connector"></div>
         <select id="tmode-RT" class="mode-select"></select>
       </div>
     </div>
     <div class="row mode-row" id="meter-row-RT">
       <div class="row-top">
-        <span class="pos-label">Full-Press Point</span>
+        <span class="pos-label">全按阈值</span>
         <div class="connector"></div>
         <div class="meter-wrap">
           <div class="meter" id="meter-RT">
             <div class="meter-band" id="band-RT"></div>
             <div class="meter-fill" id="fill-RT"></div>
-            <div class="meter-mark press" id="mark-press-RT" tabindex="0" role="slider" aria-label="Right trigger full-press point"></div>
-            <div class="meter-mark rel" id="mark-rel-RT" tabindex="0" role="slider" aria-label="Right trigger release point"></div>
+            <div class="meter-mark press" id="mark-press-RT" tabindex="0" role="slider" aria-label="右扳机全按触发点"></div>
+            <div class="meter-mark rel" id="mark-rel-RT" tabindex="0" role="slider" aria-label="右扳机释放点"></div>
           </div>
           <span class="meter-val" id="meter-val-RT"></span>
         </div>
       </div>
-      <div class="meter-help" id="meter-help-RT"><span>Pull the trigger to watch it. Drag the <b>bright marker</b> to set where the full press happens and the dim one to set where it lets go. The analog pull still reaches the game while the full press is held.</span><button class="btn-row-reset" id="meter-reset-RT">Reset</button></div>
+      <div class="meter-help" id="meter-help-RT"><span>扣动扳机可查看实时行程。拖动<b>亮色标记</b>设置全按触发点，拖动暗色标记设置释放点。全按时仍会向游戏发送模拟量。</span><button class="btn-row-reset" id="meter-reset-RT">重置</button></div>
     </div>
     <div id="row-RTfull" class="row"></div>
     <div class="row mode-row" id="haptic-row-RT">
       <div class="row-top">
-        <span class="pos-label">Click Feel</span>
+        <span class="pos-label">段落反馈</span>
         <div class="connector"></div>
         <select id="thaptic-RT" class="mode-select"></select>
       </div>
     </div>
   </div>
   <div class="group">
-    <div class="group-label">LEFT GRIP</div>
+    <div class="group-label">左侧背键</div>
     <div id="row-L4" class="row"></div>
     <div id="row-L5" class="row"></div>
   </div>
   <div class="group">
-    <div class="group-label">RIGHT GRIP</div>
+    <div class="group-label">右侧背键</div>
     <div id="row-R4" class="row"></div>
     <div id="row-R5" class="row"></div>
   </div>
@@ -471,17 +482,17 @@ R"HTML(
 // still keeps its own stick settings, so these must not be greyed with the rest.
 R"HTML(
   <div class="group">
-    <div class="group-label">LEFT STICK</div>
+    <div class="group-label">左摇杆</div>
     <div class="row mode-row">
       <div class="row-top">
-        <span class="pos-label">Deadzone</span>
+        <span class="pos-label">摇杆死区</span>
         <div class="connector"></div>
         <select id="smode-LS" class="mode-select"></select>
       </div>
     </div>
     <div class="stick-detail" id="sdetail-LS" style="display:none;">
       <div class="stick-pv">
-        <svg id="spv-LS" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Left stick deadzone preview. Drag to try a position.">
+        <svg id="spv-LS" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="左摇杆死区预览，可拖动测试。">
           <rect id="sbg-LS" x="1" y="1" width="178" height="178" fill="#1f5fbf"/>
           <circle id="sbgc-LS" cx="90" cy="90" r="86" fill="#1f5fbf"/>
           <rect id="srs-LS" fill="#66c0f4"/>
@@ -493,31 +504,31 @@ R"HTML(
         </svg>
         <div class="stick-readout" id="sout-LS"></div>
       </div>
-      <div class="stick-legend"><span><i style="background:#6b7785"></i>NO OUTPUT</span><span><i style="background:#66c0f4"></i>OUTPUT RAMP</span><span><i style="background:#1f5fbf"></i>MAX OUTPUT</span></div>
+      <div class="stick-legend"><span><i style="background:#6b7785"></i>无输出</span><span><i style="background:#66c0f4"></i>渐增区</span><span><i style="background:#1f5fbf"></i>最大输出</span></div>
       <div class="stick-track" id="strk-LS">
         <div class="stick-dead" id="sdz-LS"></div>
         <div class="stick-ramp" id="srp-LS"></div>
-        <div class="stick-handle" id="sh1-LS" tabindex="0" role="slider" aria-label="Left stick deadzone ends"><span class="stick-tag" id="st1-LS"></span></div>
-        <div class="stick-handle" id="sh2-LS" tabindex="0" role="slider" aria-label="Left stick full output starts"><span class="stick-tag" id="st2-LS"></span></div>
+        <div class="stick-handle" id="sh1-LS" tabindex="0" role="slider" aria-label="左摇杆死区终点"><span class="stick-tag" id="st1-LS"></span></div>
+        <div class="stick-handle" id="sh2-LS" tabindex="0" role="slider" aria-label="左摇杆最大输出起点"><span class="stick-tag" id="st2-LS"></span></div>
       </div>
       <div class="stick-foot">
-        <div class="stick-note"><span id="snote-LS"></span><span class="stick-warn" id="swarn-LS" style="display:none;"> Below about 6% some controllers drift while resting.</span></div>
-        <button class="btn-row-reset" id="sreset-LS">Reset</button>
+        <div class="stick-note"><span id="snote-LS"></span><span class="stick-warn" id="swarn-LS" style="display:none;"> 死区低于约 6% 时，部分手柄可能会出现摇杆漂移。</span></div>
+        <button class="btn-row-reset" id="sreset-LS">重置</button>
       </div>
     </div>
   </div>
   <div class="group">
-    <div class="group-label">RIGHT STICK</div>
+    <div class="group-label">右摇杆</div>
     <div class="row mode-row">
       <div class="row-top">
-        <span class="pos-label">Deadzone</span>
+        <span class="pos-label">摇杆死区</span>
         <div class="connector"></div>
         <select id="smode-RS" class="mode-select"></select>
       </div>
     </div>
     <div class="stick-detail" id="sdetail-RS" style="display:none;">
       <div class="stick-pv">
-        <svg id="spv-RS" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Right stick deadzone preview. Drag to try a position.">
+        <svg id="spv-RS" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="右摇杆死区预览，可拖动测试。">
           <rect id="sbg-RS" x="1" y="1" width="178" height="178" fill="#1f5fbf"/>
           <circle id="sbgc-RS" cx="90" cy="90" r="86" fill="#1f5fbf"/>
           <rect id="srs-RS" fill="#66c0f4"/>
@@ -529,16 +540,16 @@ R"HTML(
         </svg>
         <div class="stick-readout" id="sout-RS"></div>
       </div>
-      <div class="stick-legend"><span><i style="background:#6b7785"></i>NO OUTPUT</span><span><i style="background:#66c0f4"></i>OUTPUT RAMP</span><span><i style="background:#1f5fbf"></i>MAX OUTPUT</span></div>
+      <div class="stick-legend"><span><i style="background:#6b7785"></i>无输出</span><span><i style="background:#66c0f4"></i>渐增区</span><span><i style="background:#1f5fbf"></i>最大输出</span></div>
       <div class="stick-track" id="strk-RS">
         <div class="stick-dead" id="sdz-RS"></div>
         <div class="stick-ramp" id="srp-RS"></div>
-        <div class="stick-handle" id="sh1-RS" tabindex="0" role="slider" aria-label="Right stick deadzone ends"><span class="stick-tag" id="st1-RS"></span></div>
-        <div class="stick-handle" id="sh2-RS" tabindex="0" role="slider" aria-label="Right stick full output starts"><span class="stick-tag" id="st2-RS"></span></div>
+        <div class="stick-handle" id="sh1-RS" tabindex="0" role="slider" aria-label="右摇杆死区终点"><span class="stick-tag" id="st1-RS"></span></div>
+        <div class="stick-handle" id="sh2-RS" tabindex="0" role="slider" aria-label="右摇杆最大输出起点"><span class="stick-tag" id="st2-RS"></span></div>
       </div>
       <div class="stick-foot">
-        <div class="stick-note"><span id="snote-RS"></span><span class="stick-warn" id="swarn-RS" style="display:none;"> Below about 6% some controllers drift while resting.</span></div>
-        <button class="btn-row-reset" id="sreset-RS">Reset</button>
+        <div class="stick-note"><span id="snote-RS"></span><span class="stick-warn" id="swarn-RS" style="display:none;"> 死区低于约 6% 时，部分手柄可能会出现摇杆漂移。</span></div>
+        <button class="btn-row-reset" id="sreset-RS">重置</button>
       </div>
     </div>
   </div>
@@ -548,21 +559,21 @@ R"HTML(
 
 <div id="footer">
   <div class="footer-right">
-    <button class="btn-reset" id="btn-reset">Reset this profile to default</button>
-    <button class="btn-apply" id="btn-apply">Apply</button>
+    <button class="btn-reset" id="btn-reset">恢复默认设置</button>
+    <button class="btn-apply" id="btn-apply">应用</button>
   </div>
-  <button class="btn-delete" id="btn-delete" style="display:none;">Delete Profile</button>
+  <button class="btn-delete" id="btn-delete" style="display:none;">删除配置</button>
 </div>
 
 <div id="modal-backdrop" style="display:none;">
   <div class="modal">
-    <h3 id="modal-title">Unsaved changes</h3>
-    <p id="modal-text">You have unsaved changes to this profile.</p>
+    <h3 id="modal-title">有未保存的更改</h3>
+    <p id="modal-text">此配置有未保存的更改。</p>
     <div class="modal-btns">
-      <button class="btn-modal-cancel" id="btn-modal-cancel">Cancel</button>
-      <button class="btn-discard" id="btn-modal-discard">Discard</button>
-      <button class="btn-save" id="btn-modal-save">Save</button>
-      <button class="btn-modal-delete" id="btn-modal-delete" style="display:none;">Delete</button>
+      <button class="btn-modal-cancel" id="btn-modal-cancel">取消</button>
+      <button class="btn-discard" id="btn-modal-discard">放弃更改</button>
+      <button class="btn-save" id="btn-modal-save">保存</button>
+      <button class="btn-modal-delete" id="btn-modal-delete" style="display:none;">删除</button>
     </div>
   </div>
 </div>
@@ -639,26 +650,26 @@ var useDefault = false;
 // re-labels the moment the platform dropdown above it changes.
 function modeOptions(){
   return [
-    {id:'none',    label:'None'},
-    {id:'pointer', label:'Mouse Pointer'},
-    {id:'scroll',  label:'Scroll Wheel'},
-    {id:'ds4',     label:platform==='ps'?'DS4 Touchpad'
-                                        :'DS4 Touchpad (PlayStation only)'},
-    {id:'dpad',    label:'Directional Pad'},
-    {id:'button',  label:'Single Button'},
+    {id:'none',    label:'无'},
+    {id:'pointer', label:'鼠标指针'},
+    {id:'scroll',  label:'鼠标滚轮'},
+    {id:'ds4',     label:platform==='ps'?'DS4 触控板'
+                                        :'DS4 触控板（仅限 PlayStation）'},
+    {id:'dpad',    label:'方向键'},
+    {id:'button',  label:'单个按键'},
   ];
 }
 var DIR_OPTIONS = [
-  {id:'natural',  label:'Natural'},
-  {id:'reversed', label:'Reversed'},
+  {id:'natural',  label:'自然滚动'},
+  {id:'reversed', label:'反向滚动'},
 ];
 var DIAG_OPTIONS = [
-  {id:'eight', label:'8-way (press two at once)'},
-  {id:'four',  label:'4-way (one at a time)'},
+  {id:'eight', label:'八方向（可同时按下两个方向）'},
+  {id:'four',  label:'四方向（每次一个方向）'},
 ];
 var PLATFORM_OPTIONS = [
-  {id:'xbox', label:'Xbox Controller'},
-  {id:'ps',   label:'PlayStation Controller'},
+  {id:'xbox', label:'Xbox 手柄'},
+  {id:'ps',   label:'PlayStation 手柄'},
 ];
 var listening = null;
 // Modifier bits, matching BackButtonBinding::Modifier.
@@ -737,29 +748,29 @@ var pendingAction = null;
 
 // ---- Input catalog (Steam Controller nomenclature) ----
 var INPUTS = [
-  {id:'A',         glyph:'A',      label:'A Button',    bg:'#5ba32b',fg:'#fff'},
-  {id:'B',         glyph:'B',      label:'B Button',    bg:'#c0392b',fg:'#fff'},
-  {id:'X',         glyph:'X',      label:'X Button',    bg:'#2b7fc0',fg:'#fff'},
-  {id:'Y',         glyph:'Y',      label:'Y Button',    bg:'#c9a227',fg:'#211a04'},
-  {id:'LB',        glyph:'L1',     label:'L1 Bumper',   bg:'#37485a',fg:'#cdd9e3'},
-  {id:'LT',        glyph:'L2',     label:'L2 Trigger',  bg:'#37485a',fg:'#cdd9e3'},
-  {id:'RB',        glyph:'R1',     label:'R1 Bumper',   bg:'#37485a',fg:'#cdd9e3'},
-  {id:'RT',        glyph:'R2',     label:'R2 Trigger',  bg:'#37485a',fg:'#cdd9e3'},
-  {id:'Up',        glyph:'&#x2191;', label:'D-Pad Up',    bg:'#2a3f57',fg:'#cdd9e3'},
-  {id:'Down',      glyph:'&#x2193;', label:'D-Pad Down',  bg:'#2a3f57',fg:'#cdd9e3'},
-  {id:'Left',      glyph:'&#x2190;', label:'D-Pad Left',  bg:'#2a3f57',fg:'#cdd9e3'},
-  {id:'Right',     glyph:'&#x2192;', label:'D-Pad Right', bg:'#2a3f57',fg:'#cdd9e3'},
-  {id:'leftMouse', glyph:'LMB',     label:'Left Click',  bg:'#3a2a5a',fg:'#c9b8f0'},
-  {id:'rightMouse',glyph:'RMB',     label:'Right Click', bg:'#3a2a5a',fg:'#c9b8f0'},
-  {id:'mouse:middle',glyph:'MMB',   label:'Middle Click',bg:'#3a2a5a',fg:'#c9b8f0'},
-  {id:'mouse:x1',  glyph:'M4',      label:'Mouse 4',     bg:'#3a2a5a',fg:'#c9b8f0'},
-  {id:'mouse:x2',  glyph:'M5',      label:'Mouse 5',     bg:'#3a2a5a',fg:'#c9b8f0'},
-  {id:'menu',      glyph:'MNU',     label:'Menu',        bg:'#2a3a2a',fg:'#9ac89a'},
-  {id:'view',      glyph:'VEW',     label:'View',        bg:'#2a3a2a',fg:'#9ac89a'},
-  {id:'L3',        glyph:'L3',      label:'L3 Stick',    bg:'#37485a',fg:'#cdd9e3'},
-  {id:'R3',        glyph:'R3',      label:'R3 Stick',    bg:'#37485a',fg:'#cdd9e3'},
-  {id:'touchKeyboard',glyph:'KBD',  label:'Touch Keyboard',bg:'#2a3a2a',fg:'#9ac89a'},
-  {id:'none',      glyph:'OFF',     label:'Off',         bg:'#1e2d3d',fg:'#5a7a9a'},
+  {id:'A',         glyph:'A',      label:'A 键',    bg:'#5ba32b',fg:'#fff'},
+  {id:'B',         glyph:'B',      label:'B 键',    bg:'#c0392b',fg:'#fff'},
+  {id:'X',         glyph:'X',      label:'X 键',    bg:'#2b7fc0',fg:'#fff'},
+  {id:'Y',         glyph:'Y',      label:'Y 键',    bg:'#c9a227',fg:'#211a04'},
+  {id:'LB',        glyph:'L1',     label:'L1 肩键',   bg:'#37485a',fg:'#cdd9e3'},
+  {id:'LT',        glyph:'L2',     label:'L2 扳机',  bg:'#37485a',fg:'#cdd9e3'},
+  {id:'RB',        glyph:'R1',     label:'R1 肩键',   bg:'#37485a',fg:'#cdd9e3'},
+  {id:'RT',        glyph:'R2',     label:'R2 扳机',  bg:'#37485a',fg:'#cdd9e3'},
+  {id:'Up',        glyph:'&#x2191;', label:'方向键上',    bg:'#2a3f57',fg:'#cdd9e3'},
+  {id:'Down',      glyph:'&#x2193;', label:'方向键下',  bg:'#2a3f57',fg:'#cdd9e3'},
+  {id:'Left',      glyph:'&#x2190;', label:'方向键左',  bg:'#2a3f57',fg:'#cdd9e3'},
+  {id:'Right',     glyph:'&#x2192;', label:'方向键右', bg:'#2a3f57',fg:'#cdd9e3'},
+  {id:'leftMouse', glyph:'LMB',     label:'鼠标左键',  bg:'#3a2a5a',fg:'#c9b8f0'},
+  {id:'rightMouse',glyph:'RMB',     label:'鼠标右键', bg:'#3a2a5a',fg:'#c9b8f0'},
+  {id:'mouse:middle',glyph:'MMB',   label:'鼠标中键',bg:'#3a2a5a',fg:'#c9b8f0'},
+  {id:'mouse:x1',  glyph:'M4',      label:'鼠标侧键 4',     bg:'#3a2a5a',fg:'#c9b8f0'},
+  {id:'mouse:x2',  glyph:'M5',      label:'鼠标侧键 5',     bg:'#3a2a5a',fg:'#c9b8f0'},
+  {id:'menu',      glyph:'菜单',     label:'菜单键',        bg:'#2a3a2a',fg:'#9ac89a'},
+  {id:'view',      glyph:'视图',     label:'视图键',        bg:'#2a3a2a',fg:'#9ac89a'},
+  {id:'L3',        glyph:'L3',      label:'L3 摇杆按下',    bg:'#37485a',fg:'#cdd9e3'},
+  {id:'R3',        glyph:'R3',      label:'R3 摇杆按下',    bg:'#37485a',fg:'#cdd9e3'},
+  {id:'touchKeyboard',glyph:'键盘',  label:'触摸键盘',bg:'#2a3a2a',fg:'#9ac89a'},
+  {id:'none',      glyph:'关',     label:'禁用',         bg:'#1e2d3d',fg:'#5a7a9a'},
 ];
 var byId = {};
 INPUTS.forEach(function(t){byId[t.id]=t;});
@@ -777,22 +788,22 @@ var PICKER_ROWS = [
 // Every rebindable row, trackpad clicks included — they are the same kind of
 // thing as a paddle and go through the identical rebind/capture flow.
 var ROWS = [
-  {id:'L4',posTag:'UPPER',posLabel:'Upper grip'},
-  {id:'L5',posTag:'LOWER',posLabel:'Lower grip'},
-  {id:'R4',posTag:'UPPER',posLabel:'Upper grip'},
-  {id:'R5',posTag:'LOWER',posLabel:'Lower grip'},
-  {id:'LPAD',badge:'L',posTag:'PAD',posLabel:'Trackpad Click'},
-  {id:'RPAD',badge:'R',posTag:'PAD',posLabel:'Trackpad Click'},
-  {id:'LPADtouch',badge:'L',posTag:'TAP',posLabel:'Trackpad Tap'},
-  {id:'RPADtouch',badge:'R',posTag:'TAP',posLabel:'Trackpad Tap'},
-  {id:'LPADup',   badge:'L',posTag:'UP',   posLabel:'Up'},
-  {id:'LPADdown', badge:'L',posTag:'DOWN', posLabel:'Down'},
-  {id:'LPADleft', badge:'L',posTag:'LEFT', posLabel:'Left'},
-  {id:'LPADright',badge:'L',posTag:'RIGHT',posLabel:'Right'},
-  {id:'RPADup',   badge:'R',posTag:'UP',   posLabel:'Up'},
-  {id:'RPADdown', badge:'R',posTag:'DOWN', posLabel:'Down'},
-  {id:'RPADleft', badge:'R',posTag:'LEFT', posLabel:'Left'},
-  {id:'RPADright',badge:'R',posTag:'RIGHT',posLabel:'Right'},
+  {id:'L4',posTag:'上',posLabel:'上背键'},
+  {id:'L5',posTag:'下',posLabel:'下背键'},
+  {id:'R4',posTag:'上',posLabel:'上背键'},
+  {id:'R5',posTag:'下',posLabel:'下背键'},
+  {id:'LPAD',badge:'L',posTag:'按下',posLabel:'按下触控板'},
+  {id:'RPAD',badge:'R',posTag:'按下',posLabel:'按下触控板'},
+  {id:'LPADtouch',badge:'L',posTag:'轻触',posLabel:'轻触触控板'},
+  {id:'RPADtouch',badge:'R',posTag:'轻触',posLabel:'轻触触控板'},
+  {id:'LPADup',   badge:'L',posTag:'上',   posLabel:'上'},
+  {id:'LPADdown', badge:'L',posTag:'下', posLabel:'下'},
+  {id:'LPADleft', badge:'L',posTag:'左', posLabel:'左'},
+  {id:'LPADright',badge:'L',posTag:'右',posLabel:'右'},
+  {id:'RPADup',   badge:'R',posTag:'上',   posLabel:'上'},
+  {id:'RPADdown', badge:'R',posTag:'下', posLabel:'下'},
+  {id:'RPADleft', badge:'R',posTag:'左', posLabel:'左'},
+  {id:'RPADright',badge:'R',posTag:'右',posLabel:'右'},
 ];
 // The pads, and the dropdown id each one's Movement Mode lives in.
 var PADS = ['LPAD','RPAD'];
@@ -979,9 +990,9 @@ function resetDefaults(){
 function applyBindings(){
   clearTimeout(applyTimer);
   var btn=document.getElementById('btn-apply');
-  btn.textContent='Applied \u2713';
+  btn.textContent='已应用 \u2713';
   btn.disabled=true;
-  applyTimer=setTimeout(function(){btn.textContent='Apply';btn.disabled=false;},1500);
+  applyTimer=setTimeout(function(){btn.textContent='应用';btn.disabled=false;},1500);
   saveCurrent();
 }
 // Flatten the live editor state into the stored/wire profile shape.
@@ -1074,15 +1085,15 @@ function showModal(mode,title,text){
 function guard(action){
   if(!isDirty()){action();return;}
   pendingAction=action;
-  var name=currentGame===''?'the default profile':(gameName(currentGame)||'this game');
-  showModal('unsaved','Unsaved changes',
-            'You have unsaved changes to '+name+'. Save them before continuing?');
+  var name=currentGame===''?'默认配置':(gameName(currentGame)||'此游戏');
+  showModal('unsaved','有未保存的更改',
+            '“'+name+'”的更改尚未保存。继续前要保存吗？');
 }
 function confirmRemove(){
   if(currentGame==='') return;  // the default profile is not removable
-  showModal('delete','Delete this profile?',
-            'The profile for '+(gameName(currentGame)||'this game')+
-            ' will be deleted. It will go back to default behavior.');
+  showModal('delete','确定删除此配置吗？',
+            '将删除“'+(gameName(currentGame)||'此游戏')+
+            '”的专属配置，并恢复默认行为。');
 }
 function resolveModal(choice){
   document.getElementById('modal-backdrop').style.display='none';
@@ -1123,7 +1134,7 @@ function gameName(gameId){
   return '';
 }
 function currentLabel(){
-  return currentGame===''?'Default (all other games)':(gameName(currentGame)||'Unknown game');
+  return currentGame===''?'默认配置（所有其他游戏）':(gameName(currentGame)||'未知游戏');
 }
 function renderComboLabel(){
   document.getElementById('combo-current').textContent=currentLabel();
@@ -1153,12 +1164,12 @@ function renderCombo(){
 
   var pinned=pinnedGames();
   if(q) pinned=pinned.filter(function(g){return g.name.toLowerCase().indexOf(q)>=0;});
-  var showDefault=!q||'default (all other games)'.indexOf(q)>=0;
+  var showDefault=!q||'默认配置（所有其他游戏） default'.indexOf(q)>=0;
 
   if(showDefault||pinned.length){
-    html+='<div class="combo-section-label">PROFILES</div><div class="combo-list">';
+    html+='<div class="combo-section-label">已保存的配置</div><div class="combo-list">';
     if(showDefault)
-      html+=itemHTML('','Default (all other games)');
+      html+=itemHTML('','默认配置（所有其他游戏）');
     pinned.forEach(function(g){html+=itemHTML(g.id,g.name,g.missing==='1');});
     html+='</div>';
   }
@@ -1170,7 +1181,7 @@ function renderCombo(){
       return !pinnedIds[g.id]&&g.name.toLowerCase().indexOf(q)>=0;
     }).slice(0,50);  // a two-letter query can match hundreds; cap the DOM work
     if(matches.length){
-      html+='<div class="combo-section-label">FOUND ON THIS PC</div><div class="combo-list">';
+      html+='<div class="combo-section-label">本机游戏和应用</div><div class="combo-list">';
       matches.forEach(function(g){html+=itemHTML(g.id,g.name,g.missing==='1');});
       html+='</div>';
     } else if(!pinned.length&&!showDefault){
@@ -1178,11 +1189,11 @@ function renderCombo(){
       // below the results are what answers it, so say so rather than leaving
       // them at a dead end.
       html+='<div class="combo-empty">'+(gamesPending
-        ?'Still looking for your games&#8230;'
-        :'Nothing matches "'+escapeHTML(comboQuery)+'".<br>Add it yourself below.')+'</div>';
+        ?'仍在查找游戏…'
+        :'没有找到与“'+escapeHTML(comboQuery)+'”匹配的结果。<br>可在下方手动添加。')+'</div>';
     }
   } else if(gamesPending){
-    html+='<div class="combo-note">Looking for your games&#8230;</div>';
+    html+='<div class="combo-note">正在查找游戏…</div>';
   }
 
   results.innerHTML=html;
@@ -1191,10 +1202,10 @@ function renderCombo(){
 // user wants a profile for is very often the one they just alt-tabbed out of,
 // and this asks them to know nothing about where it was installed.
 function runningHTML(){
-  var html='<div class="combo-back" onclick="closeRunning()">&#8592; Back</div>'
-          +'<div class="combo-section-label">RUNNING NOW</div>';
+  var html='<div class="combo-back" onclick="closeRunning()">&#8592; 返回</div>'
+          +'<div class="combo-section-label">正在运行</div>';
   if(!RUNNING.length)
-    return html+'<div class="combo-empty">Nothing else is running that we can see.</div>';
+    return html+'<div class="combo-empty">未找到其他正在运行的应用。</div>';
   html+='<div class="combo-list">';
   RUNNING.forEach(function(a){
     // The executable name is shown as well as the friendly one: two windows
@@ -1206,7 +1217,7 @@ function runningHTML(){
 }
 function itemHTML(id,name,missing){
   var cls='combo-item'+(id===currentGame?' active':'');
-  var badge=missing?'<span class="combo-badge">NOT INSTALLED</span>':'';
+  var badge=missing?'<span class="combo-badge">未安装</span>':'';
   return '<div class="'+cls+'" onclick="pickGame(\''+id+'\')">'+escapeHTML(name)+badge+'</div>';
 }
 function askRunningApps(){ postMsg({type:'listRunning'}); }
@@ -1302,16 +1313,16 @@ function renderOffbar(){
   // saves on its own — and it does not; Apply does. A banner about one thing
   // being off is the wrong place to imply something else is automatic.
   if(controlManual){
-    text.innerHTML='<b>Steamless mode is off.</b> Nothing on this page is '+
-                   'driving your controller yet - the trackpads, paddles '+
-                   'and buttons below take effect once it is on.';
+    text.innerHTML='<b>手柄模拟已关闭。</b>开启后，'+
+                   '下方设置的触控板、背键和'+
+                   '其他按键才会生效。';
     if(btn) btn.style.display='';
   }else{
     // Not ours to switch on: an auto mode owns the decision, and a button here
     // would either lie or fight it a moment later.
-    text.innerHTML='<b>Steamless mode is off right now.</b> Control Mode is set '+
-                   'to one of the automatic options, so it turns on by itself '+
-                   'when the conditions are met. Settings below take effect then.';
+    text.innerHTML='<b>手柄模拟当前已关闭。</b>你已选择自动模式，'+
+                   '满足条件时会自动开启，'+
+                   '下方设置也会随之生效。';
     if(btn) btn.style.display='none';
   }
 }
@@ -1391,7 +1402,7 @@ R"HTML(
 function inputInfo(id){
   if(byId[id]) return byId[id];
   if(id&&id.indexOf('key:')===0){
-    var lbl=keyLabels[id]||'Key';
+    var lbl=keyLabels[id]||'键盘按键';
     return {id:id,glyph:(lbl.length<=3?lbl:'KEY'),label:lbl,bg:'#4a3524',fg:'#f2d5ab'};
   }
   return byId['none'];
@@ -1409,15 +1420,15 @@ function renderRow(def){
   var rightHTML;
   if(isL){
     rightHTML='<div class="listen-right">'+
-      '<span class="listen-pill"><span class="pulse-dot"></span>Press a button, key, or mouse button...</span>'+
-      '<button class="btn-row-reset" onclick="resetRow(\''+def.id+'\')">Reset</button>'+
+      '<span class="listen-pill"><span class="pulse-dot"></span>请按下手柄、键盘或鼠标按键…</span>'+
+      '<button class="btn-row-reset" onclick="resetRow(\''+def.id+'\')">重置</button>'+
       '<button class="btn-cancel" onclick="cancelListening()">&#10005;</button>'+
       '</div>';
   } else {
     rightHTML='<div class="row-right">'+
       chipHTML(tgt,'chip-lg')+
       '<span class="input-label">'+tgt.label+'</span>'+
-      '<button class="btn-rebind" onclick="startListening(\''+def.id+'\')">Rebind</button>'+
+      '<button class="btn-rebind" onclick="startListening(\''+def.id+'\')">重新绑定</button>'+
       '</div>';
   }
   var pickerHTML='';
@@ -1437,13 +1448,13 @@ function renderRow(def){
         'onclick="toggleMod('+m.bit+')">'+m.label+'</button>';
     }).join('');
     pickerHTML='<div class="picker">'+
-      '<div class="picker-label">HOLD WITH THE KEY(S)</div>'+
+      '<div class="picker-label">组合键</div>'+
       '<div class="picker-row" style="margin-top:9px;">'+modPills+'</div>'+
       (sasWarning
-        ? '<div class="mod-note">Windows reserves Ctrl + Alt + Delete for itself &#8212; '
-          + 'no application can send it, so it cannot be bound here.</div>'
-        : '<div class="mod-note">Pick modifiers, then press the key.</div>')+
-      '<div class="picker-label" style="margin-top:14px;">OR PICK MANUALLY</div>'+
+        ? '<div class="mod-note">Ctrl + Alt + Delete 是 Windows 保留组合键，'
+          + '无法绑定。</div>'
+        : '<div class="mod-note">先选择修饰键，再按下要组合的按键。</div>')+
+      '<div class="picker-label" style="margin-top:14px;">或手动选择</div>'+
       '<div class="picker-rows">'+pickerRows+'</div></div>';
   }
   el.innerHTML='<div class="row-top">'+
@@ -1642,18 +1653,18 @@ var TRIGGER_RAW_MAX=32767;
 var TRIGGER_DEFAULT={mode:'standard',press:95,release:80,haptic:'both'};
 var TRIGGER_PRESS_MIN=20, TRIGGER_PRESS_MAX=100, TRIGGER_RELEASE_MIN=5, TRIGGER_GAP=3;
 var TRIGGER_MODE_OPTIONS=[
-  {id:'standard', label:'Standard (analog only)'},
-  {id:'dual',     label:'Dual Stage (adds a full-press button)'},
+  {id:'standard', label:'标准（仅模拟量）'},
+  {id:'dual',     label:'双段（全按时额外触发按键）'},
 ];
 var TRIGGER_HAPTIC_OPTIONS=[
-  {id:'off',   label:'Off'},
-  {id:'press', label:'Click on press'},
-  {id:'both',  label:'Click on press and release'},
+  {id:'off',   label:'禁用'},
+  {id:'press', label:'按下时反馈'},
+  {id:'both',  label:'按下和释放时反馈'},
 ];
 // The full press is an ordinary rebindable row, so it rides the same capture
 // flow, picker and profile plumbing as a paddle.
-ROWS.push({id:'LTfull',badge:'L',posTag:'FULL',posLabel:'Full Press'},
-          {id:'RTfull',badge:'R',posTag:'FULL',posLabel:'Full Press'});
+ROWS.push({id:'LTfull',badge:'L',posTag:'全按',posLabel:'扳机全按'},
+          {id:'RTfull',badge:'R',posTag:'全按',posLabel:'扳机全按'});
 DEFAULTS.LTfull='none';
 DEFAULTS.RTfull='none';
 var tmodes={}, tpress={}, trelease={}, thaptic={};
@@ -1863,7 +1874,7 @@ function clampRumble(value){
   }
   return best;
 }
-function rumbleLabel(v){ return v===0?'Off':v+'%'; }
+function rumbleLabel(v){ return v===0?'关闭':v+'%'; }
 function rumbleReset(){ rumble=RUMBLE_DEFAULT; }
 function rumbleToProfile(p){ p.rumble=String(rumble); }
 function rumbleFromProfile(p){ rumble=clampRumble(p.rumble); }
@@ -1910,9 +1921,9 @@ R"HTML(
 // ---- Stick deadzones ----
 var STICKS=['LS','RS'];
 var STICK_MODE_OPTIONS=[
-  {id:'default',label:'Default'},
-  {id:'circle', label:'Circle'},
-  {id:'square', label:'Square'},
+  {id:'default',label:'默认'},
+  {id:'circle', label:'圆形'},
+  {id:'square', label:'方形'},
 ];
 // Keep in step with kStickInnerDefault, kStickOuterDefault and kStickMinGap in
 // StickConfig.h.
@@ -1989,7 +2000,7 @@ function renderStickDot(id){
   stickEl('sdot',id).setAttribute('cy',STICK_CENTRE-dy*STICK_HALF);
   var r=stickOut(id,p.x,p.y);
   function pc(v){ return Math.round(v*100); }
-  stickEl('sout',id).textContent='Stick '+pc(p.x)+', '+pc(p.y)+'  →  Output '+pc(r[0])+', '+pc(r[1]);
+  stickEl('sout',id).textContent='摇杆 '+pc(p.x)+', '+pc(p.y)+'  →  输出 '+pc(r[0])+', '+pc(r[1]);
 }
 function renderStick(id){
   var s=sticks[id];
@@ -2026,9 +2037,9 @@ function renderStick(id){
   stickEl('srp',id).style.width=(s.outer-s.inner)+'%';
   stickEl('swarn',id).style.display=(s.inner<6)?'':'none';
   stickEl('snote',id).textContent=(sq
-    ?'Square: each axis has its own deadzone and ramp, so a diagonal can reach full on both.'
-    :'Circle: the deadzone and ramp are measured by how far the stick is from centre.')
-    +' The dot follows your stick while Steamless mode is on; drag in the preview to try a position.';
+    ?'方形模式下，两个轴的死区和渐增区相互独立，斜推时两轴都可达到最大输出。'
+    :'圆形模式按摇杆到中心的距离计算死区和渐增区。')
+    +'开启手柄模拟后，圆点会跟随摇杆移动。也可以在预览区拖动圆点进行测试。';
   renderStickDot(id);
 }
 function renderStickSelects(){
@@ -2123,10 +2134,12 @@ renderAll();
 </body>
 </html>
 )HTML";
-        std::wstring w;
-        w.reserve(sizeof(kHtml));
-        for (const char* p = kHtml; *p; ++p)
-            w += static_cast<wchar_t>(static_cast<unsigned char>(*p));
+        constexpr int bytes = static_cast<int>(sizeof(kHtml) - 1);
+        const int count = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, kHtml, bytes, nullptr, 0);
+        if (count <= 0) return {};
+        std::wstring w(count, L'\0');
+        if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, kHtml, bytes, w.data(), count) != count)
+            return {};
         return w;
     }();
     return html;
@@ -2476,9 +2489,9 @@ void RemapWindow::BrowseForExe() {
                                 IID_PPV_ARGS(&dialog))))
         return;
 
-    COMDLG_FILTERSPEC filter[] = { { L"Programs", L"*.exe" } };
+    COMDLG_FILTERSPEC filter[] = { { L"程序", L"*.exe" } };
     dialog->SetFileTypes(ARRAYSIZE(filter), filter);
-    dialog->SetTitle(L"Pick the program to make a profile for");
+    dialog->SetTitle(L"选择要创建配置的程序");
 
     // Where games are, far more often than the last folder the user happened
     // to open something from.
@@ -2506,9 +2519,9 @@ void RemapWindow::BrowseForExe() {
     // to do with playing a game.
     if (GameLibrary::IsSystemProgram(exePath)) {
         MessageBoxW(m_hwnd,
-            L"That program is part of Windows itself.\n\n"
-            L"Pick a game or application you installed instead.",
-            L"Not a game", MB_OK | MB_ICONINFORMATION);
+            L"该程序是 Windows 系统组件。\n\n"
+            L"请选择自行安装的游戏或应用。",
+            L"无法为系统组件创建配置", MB_OK | MB_ICONINFORMATION);
         return;
     }
 
@@ -2626,9 +2639,9 @@ void RemapWindow::Open(HINSTANCE hInst, ControllerManager* mgr,
     WCHAR* versionStr = nullptr;
     if (FAILED(GetAvailableCoreWebView2BrowserVersionString(nullptr, &versionStr)) || !versionStr) {
         MessageBoxW(nullptr,
-            L"Back Button Remapping requires the Microsoft Edge WebView2 Runtime.\n\n"
-            L"Please update Windows or download the runtime from microsoft.com/edge/webview2.",
-            L"WebView2 Runtime Not Found", MB_OK | MB_ICONINFORMATION);
+            L"自定义按键需要 Microsoft Edge WebView2 运行时。\n\n"
+            L"请更新 Windows，或从 microsoft.com/edge/webview2 下载运行时。",
+            L"未找到 WebView2 运行时", MB_OK | MB_ICONINFORMATION);
         return;
     }
     CoTaskMemFree(versionStr);
@@ -2674,7 +2687,7 @@ void RemapWindow::Open(HINSTANCE hInst, ControllerManager* mgr,
     GetMonitorInfoW(MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST), &mi);
 
     m_hwnd = CreateWindowExW(
-        0, CLASS_NAME, L"Customize Controls",
+        0, CLASS_NAME, L"自定义按键",
         WS_POPUP | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX,
         mi.rcWork.left, mi.rcWork.top, WINDOW_W, WINDOW_H,
         nullptr, nullptr, hInst, nullptr);

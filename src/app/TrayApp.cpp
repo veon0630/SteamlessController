@@ -319,9 +319,9 @@ LRESULT TrayApp::HandleMessage(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             // that has gone quiet and stays quiet is otherwise indisting-
             // uishable from the app having broken.
             if (m_gameProfiles.empty() && m_notificationsEnabled)
-                ShowAlertBalloon(L"No game profiles yet",
-                                 L"The controller stays in its own keyboard/mouse mode "
-                                 L"until you add a profile for a game in Customize Controls.",
+                ShowAlertBalloon(L"尚未添加游戏配置",
+                                 L"手柄目前使用内置键鼠模式。请在“自定义按键”中"
+                                 L"为游戏添加配置，启动该游戏后即可自动启用模拟。",
                                  BalloonAction::None, NIIF_INFO);
             break;
         case IDM_STARTUP:
@@ -764,8 +764,8 @@ void TrayApp::PushActiveProfile() {
     // stored; an exe path is poor prose but it still identifies the game.
     const std::wstring& name = profile.displayName.empty() ? m_activeGameId
                                                            : profile.displayName;
-    ShowAlertBalloon(L"Custom controls loaded",
-                     L"Custom controller profile for " + name + L" loaded.",
+    ShowAlertBalloon(L"已载入自定义按键",
+                     L"已载入“" + name + L"”的手柄配置。",
                      BalloonAction::None, NIIF_INFO);
 }
 
@@ -1277,19 +1277,19 @@ void TrayApp::ReportAcquireFailure() {
         // cable is a surprise removal that no software veto can stop.
         if (!st.holders.empty())
             text = st.holders
-                 + L" has the controller open, and Windows will not restart the "
-                   L"device while it is held. Close it, or unplug and replug the "
-                   L"controller.";
+                 + L" 正在占用手柄，Windows 无法重启设备。"
+                   L"请关闭该程序，或重新插拔"
+                   L"手柄。";
         else if (st.VetoNamesTheHolder())
-            text = L"\"" + st.vetoName
-                 + L"\" has the controller open, and Windows will not restart the "
-                   L"device while it is held. Close it, or unplug and replug the "
-                   L"controller.";
+            text = L"“" + st.vetoName
+                 + L"”正在占用手柄，Windows 无法重启设备。"
+                   L"请关闭该程序，或重新插拔"
+                   L"手柄。";
         else
-            text = L"Another program has the controller open, and Windows will not "
-                   L"restart the device while it is held. Close any other controller "
-                   L"tools, or unplug and replug the controller.";
-        ShowAlertBalloon(L"Could not take the controller", text);
+            text = L"其他程序正在占用手柄，Windows 无法重启设备。"
+                   L"请关闭其他手柄工具，"
+                   L"或重新插拔手柄。";
+        ShowAlertBalloon(L"无法接管手柄", text);
         return;
     }
 
@@ -1297,18 +1297,18 @@ void TrayApp::ReportAcquireFailure() {
         EventLog::Write("ACQUIRE: giving up — the cycle never took the device down (%s err=%lu)",
                         DeviceRestart::CycleKindName(st.kind), st.error);
         if (m_notificationsEnabled)
-            ShowAlertBalloon(L"Could not take the controller",
-                             L"Windows would not restart the controller device, so it "
-                             L"could not be taken from Steam. Unplugging and replugging "
-                             L"it will hand it over.");
+            ShowAlertBalloon(L"无法接管手柄",
+                             L"Windows 未能重启手柄设备，"
+                             L"暂时无法从 Steam 接管手柄。"
+                             L"请重新插拔手柄。");
         return;
     }
 
     EventLog::Write("ACQUIRE: giving up after %d device cycles", MAX_ACQUIRE_CYCLES);
     if (m_notificationsEnabled)
-        ShowAlertBalloon(L"Could not take the controller",
-                         L"Steam is holding the controller and did not release it. "
-                         L"Closing Steam will hand it back.");
+        ShowAlertBalloon(L"无法接管手柄",
+                         L"Steam 仍在占用手柄。"
+                         L"请完全退出 Steam，让本程序接管手柄。");
 }
 
 bool TrayApp::RunPendingRecovery() {
@@ -1391,10 +1391,10 @@ void TrayApp::RecoverStrandedDevices() {
                             "or with: pnputil /enable-device \"%ls\"",
                             m_disabledDeviceNode.c_str());
             if (m_notificationsEnabled)
-                ShowAlertBalloon(L"Controller is disabled in Windows",
-                                 L"Windows has this controller's device switched off, so "
-                                 L"nothing can see it — including Steam. Click here to "
-                                 L"re-enable it.",
+                ShowAlertBalloon(L"Windows 已禁用手柄",
+                                 L"Windows 已禁用此手柄，"
+                                 L"Steam 和其他程序均无法识别。"
+                                 L"点击此处重新启用。",
                                  BalloonAction::EnableDisabledDevice);
         }
         return;
@@ -1432,10 +1432,10 @@ void TrayApp::EnableDisabledControllerDevice() {
     if (!RunPendingRecovery()) {
         EventLog::Write("USER: could not run the elevated helper to re-enable the device");
         if (m_notificationsEnabled)
-            ShowAlertBalloon(L"Could not re-enable the controller",
-                             L"Windows would not let the device be switched back on from "
-                             L"here. Re-enable it in Device Manager, under Human Interface "
-                             L"Devices.");
+            ShowAlertBalloon(L"无法重新启用手柄",
+                             L"Windows 不允许在这里启用设备。"
+                             L"请打开设备管理器，在“人体学输入设备”下"
+                             L"重新启用手柄。");
         return;
     }
     m_disabledDeviceNode.clear();
@@ -1563,10 +1563,10 @@ void TrayApp::ShowElevationBalloon() {
     nid.uID         = TRAY_UID;
     nid.uFlags      = NIF_INFO;
     nid.dwInfoFlags = NIIF_WARNING;
-    wcscpy_s(nid.szInfoTitle, L"One-time setup needed");
+    wcscpy_s(nid.szInfoTitle, L"需要完成一次性设置");
     wcscpy_s(nid.szInfo,
-             L"Approve the administrator prompt to enable in-game controller "
-             L"handoff (select the mode again to retry).");
+             L"游戏内切换手柄控制权需要管理员授权。"
+             L"如需重试，请重新选择该模式。");
     Shell_NotifyIconW(NIM_MODIFY, &nid);
 }
 
@@ -1674,11 +1674,11 @@ void TrayApp::UpdateTrayIcon(bool connected, bool gameModeActive, bool sharedHan
 
     // Fall through rather than returning early — the icon and tooltip still need
     // to track the controller while the driver is unavailable.
-    const wchar_t* tip = shared          ? L"Steamless Controller — Steamless Mode ON (sharing with Steam)"
-                       : gameModeActive  ? L"Steamless Controller — Steamless Mode ON"
-                       : padUnavailable  ? L"Steamless Controller — no virtual gamepad bus"
-                       : connected       ? L"Steamless Controller — Connected (Steamless Mode OFF)"
-                                         : L"Steamless Controller — No controller found";
+    const wchar_t* tip = shared          ? L"SteamlessController — 模拟已开启（与 Steam 共享）"
+                       : gameModeActive  ? L"SteamlessController — 模拟已开启"
+                       : padUnavailable  ? L"SteamlessController — 虚拟手柄总线不可用"
+                       : connected       ? L"SteamlessController — 手柄已连接（模拟已关闭）"
+                                         : L"SteamlessController — 未检测到手柄";
 
     NOTIFYICONDATAW nid{};
     nid.cbSize = sizeof(nid);
@@ -1751,14 +1751,14 @@ void TrayApp::ShowViGEmBalloon() {
     nid.uID              = TRAY_UID;
     nid.uFlags           = NIF_INFO;
     nid.dwInfoFlags      = NIIF_WARNING;
-    wcscpy_s(nid.szInfoTitle, missing ? L"Driver required" : L"Virtual gamepad unavailable");
+    wcscpy_s(nid.szInfoTitle, missing ? L"需要安装驱动" : L"虚拟手柄不可用");
     wcscpy_s(nid.szInfo,
              missing
-                 ? L"ViGEmBus is unavailable — not installed, or disabled in Device "
-                   L"Manager under System devices. Click here to download it."
-                 : L"A virtual gamepad bus is present but would not accept a "
-                   L"controller. It may be disabled, or a version this app cannot "
-                   L"talk to. The event log has the details.");
+                 ? L"ViGEmBus 未安装或已被禁用。请在设备管理器的“系统设备”中检查，"
+                   L"或点击此处下载驱动。"
+                 : L"已检测到虚拟手柄总线，但无法连接虚拟手柄。"
+                   L"总线可能已被禁用或版本不兼容。"
+                   L"详情请查看事件日志。");
     Shell_NotifyIconW(NIM_MODIFY, &nid);
 }
 
@@ -2161,7 +2161,7 @@ void TrayApp::ShowContextMenu() {
     m_disabledDeviceNode = DeviceRestart::FindDisabledControllerNode();
     if (!m_disabledDeviceNode.empty()) {
         AppendMenuW(menu, MF_STRING, IDM_ENABLE_DEVICE,
-                    L"Re-enable Controller Device (disabled in Windows)");
+                    L"重新启用已被 Windows 禁用的手柄");
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     }
 
@@ -2172,26 +2172,26 @@ void TrayApp::ShowContextMenu() {
     // acquiring can spend several seconds cycling the device, and during that
     // window the toggle's job is to offer a cancel.
     const bool toggleOn = manual ? m_wantControl : gameModeOn;
-    std::wstring toggleLabel = toggleOn ? L"Disable Steamless Mode"
-                                        : L"Enable Steamless Mode";
+    std::wstring toggleLabel = toggleOn ? L"关闭手柄模拟"
+                                        : L"开启手柄模拟";
     if (!connected)
-        toggleLabel += L" (no controller detected)";
+        toggleLabel += L"（未检测到手柄）";
     else if (!manual)
-        toggleLabel += L" (managed by Auto Mode)";
+        toggleLabel += L"（由自动模式控制）";
     UINT toggleFlags = MF_STRING | ((connected && manual) ? MF_ENABLED : MF_GRAYED);
     AppendMenuW(menu, toggleFlags, IDM_TOGGLE, toggleLabel.c_str());
 
     HMENU modeMenu = CreatePopupMenu();
     AppendMenuW(modeMenu, MF_STRING | (manual ? MF_CHECKED : MF_UNCHECKED),
-                IDM_MODE_MANUAL, L"Manual");
+                IDM_MODE_MANUAL, L"手动");
     AppendMenuW(modeMenu, MF_STRING | (m_autoMode == AutoMode::OffWhileSteam ? MF_CHECKED : MF_UNCHECKED),
-                IDM_MODE_STEAM, L"Auto - Off while Steam running");
+                IDM_MODE_STEAM, L"自动 · Steam 运行时关闭模拟");
     AppendMenuW(modeMenu, MF_STRING | (m_autoMode == AutoMode::OffOnlyInGame ? MF_CHECKED : MF_UNCHECKED),
-                IDM_MODE_GAME, L"Auto - Off ONLY while in Steam game");
+                IDM_MODE_GAME, L"自动 · 仅在玩 Steam 游戏时关闭模拟");
     AppendMenuW(modeMenu, MF_STRING | (m_autoMode == AutoMode::OffUnlessProfile ? MF_CHECKED : MF_UNCHECKED),
-                IDM_MODE_PROFILE, L"Auto - Off unless a game profile is running");
+                IDM_MODE_PROFILE, L"自动 · 仅在运行已配置的游戏时开启模拟");
     AppendMenuW(menu, MF_STRING | MF_POPUP,
-                reinterpret_cast<UINT_PTR>(modeMenu), L"Control Mode");
+                reinterpret_cast<UINT_PTR>(modeMenu), L"控制模式");
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
@@ -2199,12 +2199,12 @@ void TrayApp::ShowContextMenu() {
     // which kind of pad the game sees — is configured in one window now, per
     // profile. This menu used to carry three separate entries for pieces of
     // that, none of which could be set per game.
-    AppendMenuW(menu, MF_STRING, IDM_REMAP_BACK, L"Customize Controls...");
+    AppendMenuW(menu, MF_STRING, IDM_REMAP_BACK, L"自定义按键…");
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
     AppendMenuW(menu, MF_STRING | (startupOn ? MF_CHECKED : MF_UNCHECKED),
-                IDM_STARTUP, L"Start with Windows");
+                IDM_STARTUP, L"开机自动启动");
 
     // Meaningless outside Manual mode — the auto modes never make an "at
     // launch" decision, they resolve control from Steam/game state on every
@@ -2212,13 +2212,13 @@ void TrayApp::ShowContextMenu() {
     // sitting grayed out with nothing to explain.
     if (manual)
         AppendMenuW(menu, MF_STRING | (m_enableOnLaunch ? MF_CHECKED : MF_UNCHECKED),
-                    IDM_ENABLE_ON_LAUNCH, L"Enable on Launch");
+                    IDM_ENABLE_ON_LAUNCH, L"启动程序时开启模拟");
 
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(menu, MF_STRING, IDM_OPENLOG, L"Open Event Log");
+    AppendMenuW(menu, MF_STRING, IDM_OPENLOG, L"打开事件日志");
     AppendMenuW(menu, MF_STRING | (m_notificationsEnabled ? MF_CHECKED : MF_UNCHECKED),
-                IDM_NOTIFICATIONS, L"Show Notifications");
-    AppendMenuW(menu, MF_STRING, IDM_EXIT, L"Exit");
+                IDM_NOTIFICATIONS, L"显示通知");
+    AppendMenuW(menu, MF_STRING, IDM_EXIT, L"退出");
 
     // Last, and only when there is a level to show (#128): a line reading
     // "unknown" would be one more thing to explain, and the common reason for it
@@ -2226,7 +2226,7 @@ void TrayApp::ShowContextMenu() {
     const int battery = m_controller->BatteryPercent();
     if (battery >= 0) {
         AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
-        const std::wstring batteryLabel = L"Battery - " + std::to_wstring(battery) + L"%";
+        const std::wstring batteryLabel = L"手柄电量  " + std::to_wstring(battery) + L"%";
         AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, batteryLabel.c_str());
     }
 

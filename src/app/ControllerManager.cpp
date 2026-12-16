@@ -1039,15 +1039,15 @@ void ControllerManager::SyncDevices() {
             // Nor when the user switched it off with Steam + Y.
             if ((*it)->gameModeActive && m_alertFn && !(*it)->powerOffRequested.load()) {
                 if ((*it)->transport == SteamController::Transport::Bluetooth)
-                    m_alertFn(L"Controller disconnected",
-                              L"The Bluetooth connection dropped — the controller "
-                              L"powered off, went to sleep, or is out of range. "
-                              L"Press the Steam button to reconnect.");
+                    m_alertFn(L"手柄已断开",
+                              L"蓝牙连接已断开。手柄可能已关机、休眠"
+                              L"或超出连接范围。"
+                              L"按 Steam 键重新连接。");
                 else
-                    m_alertFn(L"Controller disconnected",
-                              L"The USB device was removed. Check the cable or dongle — "
-                              L"if this happens randomly, Windows USB power saving may be "
-                              L"suspending the port.");
+                    m_alertFn(L"手柄已断开",
+                              L"USB 设备已断开，请检查连接线或接收器。"
+                              L"如果频繁断开，可能是 Windows 的 USB 节电功能"
+                              L"暂停了该端口。");
             }
             DisableGameModeSlot(**it);
             it = m_slots.erase(it);
@@ -1474,16 +1474,16 @@ void ControllerManager::ReadLoop(Slot* slot) {
                     wchar_t text[256];
                     if (slot->lastBatteryPercent.load() >= 0)
                         swprintf_s(text,
-                                   L"No input received for several seconds — the battery may "
-                                   L"be dead, the controller may have gone to sleep, or the "
-                                   L"wireless signal dropped. Last battery report: %d%%.",
+                                   L"已连续数秒未收到输入。"
+                                   L"手柄可能电量耗尽、已休眠或无线信号中断。"
+                                   L"上次报告的电量为 %d%%。",
                                    slot->lastBatteryPercent.load());
                     else
                         swprintf_s(text,
-                                   L"No input received for several seconds — the battery may "
-                                   L"be dead, the controller may have gone to sleep, or the "
-                                   L"wireless signal dropped.");
-                    m_alertFn(L"Controller not responding", text);
+                                   L"已连续数秒未收到输入。"
+                                   L"手柄可能电量耗尽、已休眠"
+                                   L"或无线信号中断。");
+                    m_alertFn(L"手柄无响应", text);
                 }
             }
             continue;

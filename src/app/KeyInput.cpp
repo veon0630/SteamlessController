@@ -203,7 +203,7 @@ void SendModifiers(uint8_t mods, bool down) {
 }
 
 std::wstring KeyComboDisplayName(const BackButtonBinding& binding) {
-    if (binding.kind != BackButtonBinding::Kind::Key) return L"Key";
+    if (binding.kind != BackButtonBinding::Kind::Key) return L"键盘按键";
 
     std::wstring name;
     for (const auto& m : kModifierKeys) {
@@ -215,7 +215,7 @@ std::wstring KeyComboDisplayName(const BackButtonBinding& binding) {
 }
 
 std::wstring KeyDisplayName(uint16_t vk) {
-    if (vk == 0) return L"Key";
+    if (vk == 0) return L"键盘按键";
 
     // GetKeyNameText has no name for the scan codes behind these, so asking it
     // would label every one of them just "Key".
@@ -223,7 +223,7 @@ std::wstring KeyDisplayName(uint16_t vk) {
         return L"F" + std::to_wstring(13 + (vk - VK_F13));
 
     const ScanCode sc = ScanCodeFor(vk);
-    if (sc.scan == 0) return L"Key";
+    if (sc.scan == 0) return L"键盘按键";
 
     // GetKeyNameText takes the scan code and extended flag positioned as they
     // appear in a WM_KEYDOWN lParam.
@@ -232,7 +232,7 @@ std::wstring KeyDisplayName(uint16_t vk) {
 
     wchar_t buf[64] = {};
     const int n = GetKeyNameTextW(lParam, buf, static_cast<int>(std::size(buf)));
-    return n > 0 ? std::wstring(buf, static_cast<size_t>(n)) : std::wstring(L"Key");
+    return n > 0 ? std::wstring(buf, static_cast<size_t>(n)) : std::wstring(L"键盘按键");
 }
 
 void SendKeyInput(uint16_t vk, bool down) {

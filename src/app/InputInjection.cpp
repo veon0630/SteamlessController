@@ -179,11 +179,11 @@ void NoteBlockState(const std::wstring& blocker, DWORD pid, const char* what) {
     // module's business what it does before returning.
     if (alert) {
         std::wstring text = startedBlocking;
-        text += L" is running as administrator, and Windows does not let "
-                L"SteamlessController send input while it is the active window. "
-                L"The trackpad and buttons work again as soon as you switch to "
-                L"another window or close it.";
-        alert(L"Controller input is being blocked", text);
+        text += L" 正以管理员身份运行。"
+                L"该窗口处于前台时，Windows 会阻止手柄模拟输入。"
+                L"切换到其他窗口或关闭该窗口后，"
+                L"触控板和按键即可恢复使用。";
+        alert(L"手柄输入被阻止", text);
     }
 }
 
