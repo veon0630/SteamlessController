@@ -246,7 +246,9 @@ bool TrayApp::Init(HINSTANCE hInstance) {
     return true;
 }
 
-int TrayApp::Run() {
+int TrayApp::Run(bool openSettings) {
+    // Use the same path as the tray menu for a cold start of the editor.
+    if (openSettings) PostMessageW(m_hwnd, WM_COMMAND, IDM_REMAP_BACK, 0);
     MSG msg;
     BOOL ret;
     while ((ret = GetMessageW(&msg, nullptr, 0, 0)) != 0) {

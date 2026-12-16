@@ -2,7 +2,7 @@
 #include <Windows.h>
 #include <clocale>
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
+int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR args, int) {
     // The event log formats wide strings with %ls, which fprintf converts
     // through the C locale — and the default one encodes nothing above ASCII.
     // It does not fail loudly either: it abandons the line at the first
@@ -34,7 +34,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int) {
     TrayApp app;
     int result = 0;
     if (app.Init(hInstance))
-        result = app.Run();
+        result = app.Run(args && lstrcmpiW(args, L"--settings") == 0);
 
     CloseHandle(mutex);
     return result;

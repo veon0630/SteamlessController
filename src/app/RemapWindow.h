@@ -156,6 +156,7 @@ private:
     int m_lastSticks[4] = { 0, 0, 0, 0 };
 
     HWND              m_hwnd     = nullptr;
+    ULONGLONG         m_openTick = 0;
     HINSTANCE         m_hInst   = nullptr;
     ControllerManager* m_mgr    = nullptr;
     ControllerProfile m_config;

@@ -44,7 +44,7 @@ public:
     ~TrayApp();
 
     bool Init(HINSTANCE hInstance);
-    int  Run();
+    int  Run(bool openSettings = false);
 
 private:
     static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);

@@ -24,7 +24,7 @@ static std::wstring JsonEscape(const std::wstring& s);
 
 // ---------------------------------------------------------------------------
 // Embedded UI — self-contained HTML/CSS/JS matching the design handoff.
-// Google Fonts are loaded at runtime; if offline, system-ui fallback applies.
+// Keep first paint independent of DNS, proxies and external stylesheets.
 // ---------------------------------------------------------------------------
 
 static const std::wstring& GetHtml() {
@@ -39,9 +39,6 @@ static const std::wstring& GetHtml() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;}
@@ -2721,6 +2718,7 @@ void RemapWindow::BringToFront() const {
 // ---------------------------------------------------------------------------
 
 void RemapWindow::CreateWebViewAsync(HWND hwnd) {
+    m_openTick = GetTickCount64();
     // Use %LOCALAPPDATA%\SteamlessController\WebView2 for the browser data dir.
     wchar_t localApp[MAX_PATH] = {};
     SHGetFolderPathW(nullptr, CSIDL_LOCAL_APPDATA, nullptr, 0, localApp);
@@ -2795,7 +2793,12 @@ void RemapWindow::OnControllerReady(ICoreWebView2Controller* ctrl) {
     EventRegistrationToken navToken{};
     (void)m_webview->add_NavigationCompleted(
         Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>(
-            [this](ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs*) -> HRESULT {
+            [this](ICoreWebView2*, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+                BOOL loaded = FALSE;
+                args->get_IsSuccess(&loaded);
+                EventLog::Write("REMAP: WebView2 navigation %s in %llu ms",
+                                loaded ? "completed" : "failed", GetTickCount64() - m_openTick);
+                if (!loaded) return S_OK;
                 SendInitState();
                 return S_OK;
             }
