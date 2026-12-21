@@ -1,5 +1,21 @@
 # SteamlessController
 
+## 简体中文版 · v1.25 R2（非官方）
+
+**[下载 Windows x64 中文安装包](https://github.com/veon0630/SteamlessController/releases/download/zh-CN-1.25-r2/SteamlessController-1.25-zh-CN-r2-Setup.exe)**　[发布说明与 SHA-256](https://github.com/veon0630/SteamlessController/releases/tag/zh-CN-1.25-r2)　[中文使用说明](使用说明.txt)
+
+适用于 Windows 10 / 11 x64 和 2026 款 Steam 手柄。无需先安装英文版。安装包和中文主程序未签名。
+
+1. 从托盘退出正在运行的旧版，双击安装包并按中文向导操作。新版安装在独立目录，沿用已有的按键和游戏配置。
+2. 从开始菜单打开 **SteamlessController 简体中文版**，右键托盘手柄图标，选择 **控制模式 → 自动 · Steam 运行时关闭模拟**。
+3. 需要玩非 Steam 游戏时，完全退出 Steam 再启动游戏。要自己切换，请改选 **手动**，再点 **开启手柄模拟**。双击托盘图标可自定义按键。
+
+安装包内含设备切换助手、ViGEmBus 驱动、检测工具和所需的 VC++ 运行库文件。若缺少 WebView2，安装时会联网补装。请保留安装目录内的配套文件。
+
+开发者请参阅[中文版打包说明](resources/build-zh-CN.md)。下方保留[原作者](https://github.com/ddeverill/SteamlessController/tree/v1.25)的英文说明及原版构建方法。
+
+---
+
 A lightweight Windows system tray app that lets you use a **Steam Controller** as a standard gamepad — without Steam running.
 
 <img width="263" height="154" alt="image" src="https://github.com/user-attachments/assets/7f4a63f6-b700-47dd-aeac-1fa8f78fcd04" />

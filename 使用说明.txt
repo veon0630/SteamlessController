@@ -1,0 +1,58 @@
+SteamlessController 简体中文版 1.25 R2
+适用于 Windows 10 / 11 x64 和 2026 款 Steam 手柄
+
+一、安装或升级
+
+1. 在下方发布页下载 SteamlessController-1.25-zh-CN-r2-Setup.exe。
+   https://github.com/veon0630/SteamlessController/releases/tag/zh-CN-1.25-r2
+   只需这个文件，无需先装英文版或下载源码。此版本由社区汉化，安装包和中文主程序未进行数字签名。请核对下载来源及发布页的 SHA-256。
+2. 如果已经在用英文版或旧版中文程序，请先保存设置，右键任务栏通知区域的手柄图标，选择“退出”或“Exit”。不用卸载旧版。
+3. 双击安装包，确认 Windows 管理员权限提示，按照中文向导安装。安装目录为 C:\Program Files\SteamlessController-zh-CN。安装程序会注册按需运行的设备切换助手，检测到缺少 ViGEmBus 时会安装随包驱动。若缺少 WebView2，需联网从微软下载运行时。
+4. 完成后启动“SteamlessController 简体中文版”。程序在系统托盘运行，找不到手柄图标时请展开任务栏的隐藏图标。以后从开始菜单启动新版，避免误开旧副本。
+
+二、第一次使用
+
+1. 用接收器、USB 线或蓝牙连接手柄。右键托盘手柄图标，选择“控制模式”。
+2. 推荐先选“自动 · Steam 运行时关闭模拟”。玩非 Steam 游戏时，从 Steam 的托盘菜单选择退出，等虚拟手柄出现后再启动游戏。只关 Steam 窗口可能仍会在后台运行。要玩 Steam 游戏，重新打开 Steam 即可。
+3. 想检查输入时，按 Win + R，输入 joy.cpl 并回车。模拟开启后，选中虚拟手柄，打开“属性”并按键测试。使用 Xbox 模拟时，游戏一般显示 ABXY 提示。
+4. 需要随 Windows 启动时，右键托盘图标，勾选“开机自动启动”。
+
+三、其他控制模式
+
+手动
+选择“控制模式”→“手动”，再点“开启手柄模拟”。用完点“关闭手柄模拟”。如果按钮显示“由自动模式控制”，请先切回手动。设备切换时手柄可能短暂断开并重连。
+
+自动 · 仅在玩 Steam 游戏时关闭模拟
+可以让 Steam 在后台运行。程序检测到 Steam 正在运行游戏时会让出手柄，游戏结束后尝试恢复模拟。
+
+自动 · 仅在运行已配置的游戏时开启模拟
+先在“自定义按键”中添加游戏配置。只有匹配到对应游戏时才会开启模拟。若游戏通过启动器进入，请选择实际游戏进程。
+
+四、自定义按键
+
+双击托盘手柄图标，或右键选择“自定义按键”。在“应用范围”中选择默认配置或某个游戏。可搜索游戏名称，也可添加正在运行的应用。
+在“模拟手柄类型”中选择 Xbox 手柄或 PlayStation 手柄。点击“重新绑定”后，按下要映射的手柄键、键盘键、鼠标中键或侧键。选择“禁用”可关闭该按键的功能。修改完成后点击“应用”。
+
+五、常见问题
+
+找不到 SteamlessDeviceCycle.exe
+先退出程序，从开始菜单启动新版。确认安装目录内同时有 SteamlessController.exe 和 SteamlessDeviceCycle.exe。请勿单独复制主程序。若仍有缺失，请从发布页重新下载安装包并覆盖安装。
+
+手柄无法接管或游戏没有反应
+先完全退出 Steam 和其他手柄映射软件，重新连接手柄。确认当前控制模式会开启模拟，再用 joy.cpl 测试。若切换助手注册失败，请检查 Windows 任务计划程序服务，退出程序后重新安装中文版。
+可在安装目录的终端运行 .\ViGEmBusProbe.exe 检查虚拟手柄总线。若未检测到驱动，可从下面的页面下载 ViGEmBus，运行安装程序，若有 Repair 选项可选择修复。
+https://github.com/nefarius/ViGEmBus/releases/tag/v1.22.0
+
+无法打开“自定义按键”
+请确认网络可用并安装 Microsoft Edge WebView2 Evergreen 运行时，然后重新启动中文版。
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+六、切换版本和卸载
+
+中文和英文版共用当前用户的配置和设备切换任务，一次只能运行一个版本。启用开机自启后，下次登录将启动最后运行的版本。切换版本后，首次手动接管手柄可能需要管理员确认。
+卸载时先从托盘退出程序，再到 Windows 设置的“应用”中卸载“SteamlessController 简体中文版”。卸载保留用户配置、ViGEmBus 和 WebView2。要切回英文版，请重新启动英文程序。
+
+基于 Dylan Deverill 的 SteamlessController v1.25，非官方汉化由 veon0630 发布。
+原项目 https://github.com/ddeverill/SteamlessController
+源码 https://github.com/veon0630/SteamlessController/tree/zh-CN
+安装程序使用 Inno Setup。许可及第三方声明见安装目录中的 licenses 文件夹。
